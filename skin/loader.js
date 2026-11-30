@@ -422,3 +422,46 @@
     }
   } catch (e) { try { console.warn('kns-micro', e); } catch (x) {} }
 })();
+
+/* kns-banner-idx — 상단 검색창(공통 색인 KSI)에 Banner 시리즈 · 형번 추가 + /banner#q= 받기 (2026-11-30 대표님 11:07 지적:
+   "상단 검색창에 S15S 를 치면 아무것도 안 나온다"). 색인(search-index)이 로드된 뒤 skin/banner-index.json 을 받아 KSI 에 더한다. */
+(function () {
+  try {
+    if (window.__knsBnIdx) return; window.__knsBnIdx = 1;
+    var S = document.currentScript && document.currentScript.src;
+    var BASE = window.KNS_SKIN_BASE || (S ? S.replace(/skin\/loader\.js.*$/, '') : '');
+    var st = 0;
+    function iq(n) { return '/16?t=quote&s=' + encodeURIComponent(n) + '&q=' + encodeURIComponent('Banner ' + n + ' 문의드립니다.'); }
+    function add() {
+      if (st || !window.KSI || !window.KSI.push) return; st = 1;
+      fetch(BASE + 'skin/banner-index.json').then(function (r) { return r.json(); }).then(function (d) {
+        var have = {}; window.KSI.forEach(function (e) { if (e.b === 'Banner') have[String(e.n).toUpperCase()] = 1; });
+        var A = [];
+        (d.s || []).forEach(function (n) {
+          var k = [n], f = n.split(/\s+/)[0]; if (f && f !== n && /[0-9A-Z]/.test(f) && f.length >= 2) k.push(f);
+          A.push({ t: 's', n: n, d: 'Banner 시리즈 — 세부 형번 · 납기 · 가격은 문의', b: 'Banner', c: 'Banner 전 시리즈', u: '/banner#q=' + encodeURIComponent(n), iq: iq(n), k: k });
+        });
+        (d.m || []).forEach(function (m) {
+          if (have[String(m[0]).toUpperCase()]) return;
+          var g = (d.g || [])[m[1]] || '';
+          A.push({ t: 'm', n: m[0], d: (m[2] || 'Banner') + (g ? ' · ' + g : ''), b: 'Banner', u: iq(m[0]), iq: iq(m[0]), k: [m[0]] });
+        });
+        window.KSI.push.apply(window.KSI, A); window.__knsBnIdx = A.length;
+        // 이미 입력 중이면 결과를 다시 그리게 한다
+        var a = document.activeElement; if (a && a.tagName === 'INPUT' && a.value) { try { a.dispatchEvent(new Event('input', { bubbles: true })); } catch (e) {} }
+        try { document.dispatchEvent(new Event('ksi-banner')); } catch (e) {}
+      }).catch(function () { st = 0; });
+    }
+    document.addEventListener('ksi', add);
+    var n = 0, tm = setInterval(function () { add(); if (st || ++n > 240) clearInterval(tm); }, 500);
+    // /banner#q=시리즈명 → 그 화면의 검색칸에 넣어 바로 보여 준다
+    if (/^\/banner\/?$/.test(location.pathname) && /[#&]q=/.test(location.hash)) {
+      var q = decodeURIComponent((location.hash.match(/[#&]q=([^&]*)/) || [])[1] || ''), c = 0;
+      var t2 = setInterval(function () {
+        var i = document.getElementById('bnq');
+        if (i) { clearInterval(t2); i.value = q; i.dispatchEvent(new Event('input', { bubbles: true })); }
+        else if (++c > 60) clearInterval(t2);
+      }, 250);
+    }
+  } catch (e) { try { console.warn('kns-banner-idx', e); } catch (x) {} }
+})();
