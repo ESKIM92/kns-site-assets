@@ -79,6 +79,26 @@
     var itemsP = null;
     // 받은 묶음은 window.KNS_ITEMS 에 두고 kns:items 를 알린다 — 견적 바구니가 사진 없는 항목(사진 저장 전에 담은 것)의 대표 사진을 여기서 채운다(sub.js fillImgs)
     function items() { return itemsP || (itemsP = fetch(BASE + 'skin/items.json', { cache: 'force-cache' }).then(function (r) { if (!r.ok) throw new Error('items ' + r.status); return r.json(); }).then(function (j) { window.KNS_ITEMS = j; try { document.dispatchEvent(new CustomEvent('kns:items')); } catch (e) {} return j; })); }
+    // ⓢ Banner 시리즈 화면 — /banner?s=<슬러그> : 상품 상세 틀(shell-bs)에 시리즈 자료(skin/bs/<슬러그>.json)를 넣어 그린다(2026-11-30)
+    var bsSlug = (p === '/banner') ? (q.get('s') || '') : '';
+    if (bsSlug && /^[a-z0-9\-]{2,120}$/.test(bsSlug)) {
+      var wait = document.createElement('style'); wait.id = 'kns-bs-wait'; wait.textContent = '#kns-wrap,#kns-root{visibility:hidden!important}'; (document.head || document.documentElement).appendChild(wait);
+      var unwait = function () { if (wait.parentNode) wait.parentNode.removeChild(wait); };
+      Promise.all([get(BASE + 'skin/shell-bs.html').then(function (t) { return t.split('__SKIN_BASE__').join(BASE); }), fetch(BASE + 'skin/bs/' + bsSlug + '.json').then(function (r) { if (!r.ok) throw new Error('bs ' + r.status); return r.json(); })]).then(function (r) {
+        ready(function () {
+          var data = JSON.stringify({ bs: r[1] });
+          var html = r[0].replace('<script id="kd" type="application/json">{}</script>', function () { return '<script id="kd" type="application/json">' + data.replace(/<\/(script)/gi, '<\\/$1') + '</script>'; });
+          // 위젯 안의 시리즈 목록 화면을 걷어 내고 그 자리에 시리즈 화면을 붙인다
+          var old = document.getElementById('kns-wrap') || document.getElementById('kns-root'), host = old && old.parentNode;
+          if (old) host.removeChild(old);
+          (host || document.body).appendChild(frag(html));
+          unwait(); release('bs');
+          try { window.scrollTo(0, 0); } catch (e) {}
+        });
+      }).catch(function (e) { unwait(); try { console.warn('kns-bs', e); } catch (x) {} ready(function () { release(); }); });
+      return;
+    }
+
     if (isNew) {   // 새 디자인 페이지 — 본문은 위젯 안(아임웹 HTML 한 번으로 끝, CDN 왕복 없음). 보고 난 뒤 상품 상세 틀 · 데이터를 미리 받아 둔다
       ready(function () {
         if (!stub()) release();
