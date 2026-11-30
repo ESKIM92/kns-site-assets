@@ -432,14 +432,16 @@
     var BASE = window.KNS_SKIN_BASE || (S ? S.replace(/skin\/loader\.js.*$/, '') : '');
     var st = 0;
     function iq(n) { return '/16?t=quote&s=' + encodeURIComponent(n) + '&q=' + encodeURIComponent('Banner ' + n + ' 문의드립니다.'); }
+    var dataP = null;
+    function data() { return dataP || (dataP = fetch(BASE + 'skin/banner-index.json').then(function (r) { return r.json(); })); }
     function add() {
       if (st || !window.KSI || !window.KSI.push) return; st = 1;
-      fetch(BASE + 'skin/banner-index.json').then(function (r) { return r.json(); }).then(function (d) {
+      data().then(function (d) {
         var have = {}; window.KSI.forEach(function (e) { if (e.b === 'Banner') have[String(e.n).toUpperCase()] = 1; });
         var A = [];
         (d.s || []).forEach(function (n) {
           var k = [n], f = n.split(/\s+/)[0]; if (f && f !== n && /[0-9A-Z]/.test(f) && f.length >= 2) k.push(f);
-          A.push({ t: 's', n: n, d: 'Banner 시리즈 — 세부 형번 · 납기 · 가격은 문의', b: 'Banner', c: 'Banner 전 시리즈', u: '/banner#q=' + encodeURIComponent(n), iq: iq(n), k: k });
+          A.push({ t: 'c', n: n, d: 'Banner 시리즈 — 세부 형번 · 납기 · 가격은 문의', b: 'Banner', c: 'Banner 전 시리즈', u: '/banner#q=' + encodeURIComponent(n), iq: iq(n), k: k });
         });
         (d.m || []).forEach(function (m) {
           if (have[String(m[0]).toUpperCase()]) return;
@@ -450,10 +452,34 @@
         // 이미 입력 중이면 결과를 다시 그리게 한다
         var a = document.activeElement; if (a && a.tagName === 'INPUT' && a.value) { try { a.dispatchEvent(new Event('input', { bubbles: true })); } catch (e) {} }
         try { document.dispatchEvent(new Event('ksi-banner')); } catch (e) {}
-      }).catch(function () { st = 0; });
+      }).catch(function () { st = 0; dataP = null; });
     }
     document.addEventListener('ksi', add);
     var n = 0, tm = setInterval(function () { add(); if (st || ++n > 240) clearInterval(tm); }, 500);
+    // /banner 검색칸: 형번을 넣으면 정확한 형번 줄(형번 · 사양 한 줄 · 문의)을 카드 위에 보여 준다
+    if (/^\/banner\/?$/.test(location.pathname)) {
+      var norm = function (x) { return String(x || '').toUpperCase().replace(/[\s\-\/._()]+/g, ''); }, esc = function (x) { return String(x).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); };
+      var c3 = 0, t3 = setInterval(function () {
+        var i = document.getElementById('bnq'); if (!i) { if (++c3 > 80) clearInterval(t3); return; } clearInterval(t3);
+        var box = document.createElement('div'); box.id = 'bnm'; box.hidden = true;
+        var css = document.createElement('style'); css.textContent = '#kns-root #bnm{margin:12px 0 0;border:1px solid #BDD7EE;border-radius:10px;background:#fff;overflow:hidden}#kns-root #bnm h4{margin:0;padding:8px 14px;background:#EEF5FB;color:#1F3A5F;font-size:13.5px;font-weight:800}#kns-root #bnm .r{display:flex;gap:10px;align-items:center;padding:8px 14px;border-top:1px solid #E1E9F0;font-size:13.5px}#kns-root #bnm .r b{color:#0B2545;white-space:nowrap}#kns-root #bnm .r span{flex:1;min-width:0;color:#5E6B78;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#kns-root #bnm .r a{flex:none;padding:4px 12px;border-radius:7px;border:1px solid #0070C0;color:#0070C0;font-weight:700;text-decoration:none}#kns-root #bnm p{margin:0;padding:8px 14px;border-top:1px solid #E1E9F0;font-size:12.5px;color:#5E6B78}@media (max-width:767px){#kns-root #bnm .r{flex-wrap:wrap}#kns-root #bnm .r span{flex-basis:100%;order:3;white-space:normal}}';
+        document.head.appendChild(css);
+        var dq = document.getElementById('bndq'); (dq || i.parentElement).insertAdjacentElement('afterend', box);
+        var run = function () {
+          var v = norm(i.value); if (v.length < 3) { box.hidden = true; return; }
+          data().then(function (d) {
+            if (norm(i.value) !== v) return;
+            var M = d.m || [], ex = [], pre = [], inc = [];
+            for (var k = 0; k < M.length; k++) { var nk = M[k]._n || (M[k]._n = norm(M[k][0])); if (nk === v) ex.push(M[k]); else if (nk.indexOf(v) === 0) pre.push(M[k]); else if (v.length >= 4 && nk.indexOf(v) > 0) inc.push(M[k]); }
+            var all = ex.concat(pre, inc); if (!all.length) { box.hidden = true; return; }
+            var h = '<h4>형번 ' + all.length + '건' + (all.length > 30 ? ' (앞 30건 표시 — 형번을 더 길게 넣으면 좁혀집니다)' : '') + '</h4>';
+            all.slice(0, 30).forEach(function (m) { var g = (d.g || [])[m[1]] || ''; h += '<div class="r"><b>' + esc(m[0]) + '</b><span title="' + esc(m[2]) + '">' + esc(m[2] || g) + '</span><a href="' + iq(m[0]) + '">문의</a></div>'; });
+            box.innerHTML = h + '<p>형번 · 사양 문구는 Banner 공식 사이트 표기입니다. 납기 · 가격은 문의로 회신드립니다.</p>'; box.hidden = false;
+          });
+        };
+        i.addEventListener('input', run); if (i.value) run();
+      }, 250);
+    }
     // /banner#q=시리즈명 → 그 화면의 검색칸에 넣어 바로 보여 준다
     if (/^\/banner\/?$/.test(location.pathname) && /[#&]q=/.test(location.hash)) {
       var q = decodeURIComponent((location.hash.match(/[#&]q=([^&]*)/) || [])[1] || ''), c = 0;
