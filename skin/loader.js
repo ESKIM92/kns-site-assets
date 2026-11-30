@@ -16,6 +16,8 @@
     var NEW = ["/", "/101", "/128", "/146", "/15", "/155", "/16", "/164", "/165", "/166", "/167", "/173", "/174", "/175", "/181996915", "/210", "/217", "/339", "/641043139", "/69", "/80", "/82", "/83", "/95", "/971094399", "/applications", "/company", "/discontinued", "/explosion-proof", "/g-indicator", "/g-sensor", "/index", "/mts", "/mts-models", "/pdm", "/pdm-sensors", "/privacy", "/privacy-2020", "/products", "/search", "/substitute"];
     var EX = ["/467", "/469", "/470"];
     var FOOT = 's2026100778463f52bc3a3';   // 아임웹 공통 바닥 섹션(새 바닥으로 대체)
+    // 사이트맵의 상품 주소 꼴 /shop_view/번호 → /shop_view/?idx=번호 로 주소만 바꿔(새로 읽지 않음) 새 상품 상세가 뜨게 한다(11/30 — 전에는 예전 아임웹 화면이 떴음)
+    try { var _m = /^\/shop_view\/(\d+)\/?$/.exec(location.pathname); if (_m && !/[?&](idx|bmode)=/.test(location.search)) history.replaceState(history.state, '', '/shop_view/?idx=' + _m[1] + (location.search ? '&' + location.search.slice(1) : '') + location.hash); } catch (e) {}
     var q = new URLSearchParams(location.search);
     var p = location.pathname.replace(/\/+$/, '') || '/';
     try { p = decodeURI(p); } catch (e) {}
