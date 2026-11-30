@@ -344,7 +344,7 @@
     function scan() {
       var q = null; try { q = new URLSearchParams(location.search); } catch (e) {}
       var idx = q && q.get('idx');
-      if (idx && /^\d+$/.test(idx)) send('p' + idx, (document.title || '').split('|')[0].trim());
+      if (idx && /^\d+$/.test(idx)) send('p' + idx, (window.KNS_ITEMS && window.KNS_ITEMS[idx] && window.KNS_ITEMS[idx].n) || (document.title || '').split(/\s[|—:]\s/)[0].trim());   // 탭 제목에 품목명이 붙어도(11/30) 항목 이름은 상품명 그대로
       var m = (location.hash || '').match(/[#&]s=([A-Za-z0-9._%-]{2,30})/);
       if (m) { var s = m[1]; try { s = decodeURIComponent(s); } catch (e) {} send('s:' + s, s); }
     }
@@ -459,9 +459,10 @@
       data().then(function (d) {
         var have = {}; window.KSI.forEach(function (e) { if (e.b === 'Banner') have[String(e.n).toUpperCase()] = 1; });
         var A = [];
-        (d.s || []).forEach(function (n) {
+        (d.s || []).forEach(function (x) {
+          var n = x.pop ? x[0] : x, sl = x.pop ? x[1] : '';
           var k = [n], f = n.split(/\s+/)[0]; if (f && f !== n && /[0-9A-Z]/.test(f) && f.length >= 2) k.push(f);
-          A.push({ t: 'c', n: n, d: 'Banner 시리즈 — 세부 형번 · 납기 · 가격은 문의', b: 'Banner', c: 'Banner 전 시리즈', u: '/banner#q=' + encodeURIComponent(n), iq: iq(n), k: k });
+          A.push({ t: 'c', n: n, d: 'Banner 시리즈 — 형번 목록 · 문의', b: 'Banner', c: 'Banner 전 시리즈', u: sl ? '/banner?s=' + sl : '/banner#q=' + encodeURIComponent(n), iq: iq(n), k: k });
         });
         (d.m || []).forEach(function (m) {
           if (have[String(m[0]).toUpperCase()]) return;
@@ -478,6 +479,22 @@
     }
     document.addEventListener('ksi', add);
     var n = 0, tm = setInterval(function () { add(); if (st || ++n > 240) clearInterval(tm); }, 500);
+    // /banner 시리즈 카드 → 시리즈 화면(/banner?s=슬러그)으로 연결(2026-11-30 "전체 적용")
+    if (/^\/banner\/?$/.test(location.pathname) && !/[?&]s=/.test(location.search)) {
+      var c4 = 0, t4 = setInterval(function () {
+        var cards = document.querySelectorAll('#kns-root .bn-c'); if (!cards.length) { if (++c4 > 80) clearInterval(t4); return; } clearInterval(t4);
+        data().then(function (d) {
+          var map = {}; (d.s || []).forEach(function (x) { if (x.pop && x[1]) map[x[0]] = x[1]; });
+          var st4 = document.createElement('style'); st4.textContent = '#kns-root .bn-c a.bn-l{display:contents;color:inherit;text-decoration:none;cursor:pointer}#kns-root .bn-c a.bn-l:hover b{color:#0070C0;text-decoration:underline}'; document.head.appendChild(st4);
+          [].forEach.call(cards, function (c) {
+            var b = c.querySelector('b'); if (!b || c.querySelector('a.bn-l')) return; var sl = map[b.textContent]; if (!sl) return;
+            var a = document.createElement('a'); a.className = 'bn-l'; a.href = '/banner?s=' + sl; a.title = b.textContent + ' 형번 목록 보기';
+            var first = c.firstElementChild; c.insertBefore(a, first);
+            while (a.nextSibling && a.nextSibling !== b.nextSibling && !(a.nextSibling.tagName === 'A')) a.appendChild(a.nextSibling);
+          });
+        });
+      }, 250);
+    }
     // /banner 검색칸: 형번을 넣으면 정확한 형번 줄(형번 · 사양 한 줄 · 문의)을 카드 위에 보여 준다
     if (/^\/banner\/?$/.test(location.pathname)) {
       var norm = function (x) { return String(x || '').toUpperCase().replace(/[\s\-\/._()]+/g, ''); }, esc = function (x) { return String(x).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); };

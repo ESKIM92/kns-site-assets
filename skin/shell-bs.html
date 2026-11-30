@@ -354,7 +354,7 @@ function render(){
  var id=(location.hash.match(/\d+/)||[''])[0]||(function(){try{return 'bs'}catch(e){return ''}})(), p=D[id];
  if(!p){document.dispatchEvent(new CustomEvent('kns-item-missing'));return;}
  var E=p.e||[], e0=E[0]||null;
- document.title=p.n+' — 한국케이앤에스(주)';
+ document.title=p.tt||(p.n+' | 한국케이앤에스(주)');(function(){var m=document.querySelector('meta[property="og:title"]');if(m)m.setAttribute('content',document.title);})();
  side(e0&&e0.p);
  var cr='<nav class="crumb" aria-label="현재 위치"><a href="/">홈</a><i>›</i><a href="/products">전체 제품</a>';
  if(e0){ (e0.cr||[]).slice(1).forEach(function(c){cr+='<i>›</i><a href="'+esc(c[1])+'">'+esc(c[0])+'</a>';}); cr+='<i>›</i><a href="'+(KNS_LM[e0.p]||e0.pu||'/products')+'">'+esc(e0.pt)+'</a>'; }
