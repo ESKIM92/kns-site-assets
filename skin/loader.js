@@ -446,12 +446,14 @@
         (d.m || []).forEach(function (m) {
           if (have[String(m[0]).toUpperCase()]) return;
           var g = (d.g || [])[m[1]] || '';
-          A.push({ t: 'm', n: m[0], d: (m[2] || 'Banner') + (g ? ' · ' + g : ''), b: 'Banner', u: iq(m[0]), iq: iq(m[0]), k: [m[0]] });
+          A.push({ t: 'm', n: m[0], d: (m[2] || 'Banner') + (g ? ' · ' + g : ''), b: 'Banner 공식 사이트 표기', u: iq(m[0]), iq: iq(m[0]), k: [m[0]] });
         });
         window.KSI.push.apply(window.KSI, A); window.__knsBnIdx = A.length;
         // 이미 입력 중이면 결과를 다시 그리게 한다
         var a = document.activeElement; if (a && a.tagName === 'INPUT' && a.value) { try { a.dispatchEvent(new Event('input', { bubbles: true })); } catch (e) {} }
         try { document.dispatchEvent(new Event('ksi-banner')); } catch (e) {}
+        // 검색 결과 화면(/search)은 색인 로드 직후 이미 그려졌으므로 다시 그리게 한다
+        if (/^\/search\/?$/.test(location.pathname)) { try { window.dispatchEvent(new HashChangeEvent('hashchange')); } catch (e) {} }
       }).catch(function () { st = 0; dataP = null; });
     }
     document.addEventListener('ksi', add);
