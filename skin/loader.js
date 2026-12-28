@@ -428,7 +428,7 @@
     document.addEventListener('kns-lead-dl', function (e) { var u = e && e.detail && e.detail.u; if (u) ev('doc_download', { link_url: String(u).slice(0, 300) }); });
     var p = location.pathname.replace(/\/+$/, '') || '/';
     if (p === '/' || p === '/index') {
-      var T = '한국케이앤에스(주) | JTEKT(구 KOYO) · SIKO 공식 대리점 — 엔코더 · 세이프티 · 센서 · PLC';
+      var T = '한국케이앤에스(주) | JTEKT·SIKO 공식 대리점 엔코더·PLC';
       var setT = function () { if (document.title !== T) document.title = T; };
       setT(); setTimeout(setT, 1500); setTimeout(setT, 5000);
       var B = '#kns-root #bTrk .bn a.ad';
