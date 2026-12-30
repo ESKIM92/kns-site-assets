@@ -537,7 +537,7 @@
    2027-01-17 00:00(한국 시각)부터 자동 중지, 2027-01-04부터 휴무 줄 숨김. 오늘 하루 보지 않기 · 세션 1회는 기존 규칙(kns_pop_hide_ · kns_pop_seen_) 그대로. */
 (function () {
   try {
-    var A = 'https://cdn.jsdelivr.net/gh/ESKIM92/kns-site-assets@d02261543cf39ee3160246d6b768d5e0c55c49c9/img/ny2027/';
+    var A = 'https://cdn.jsdelivr.net/gh/ESKIM92/kns-site-assets@27bd643706fa6dfb5fc7d7632506a30cb632e243/img/ny2027/';
     var now = Date.now(), END = Date.parse('2027-01-17T00:00:00+09:00'), WORK = Date.parse('2027-01-04T00:00:00+09:00');
     if (now >= END) return;
     var ID = 'ny2027';
@@ -568,7 +568,7 @@
     var chips = [['엔코더', '/80'], ['세이프티', '/164'], ['PLC와 카운터', '/69'], ['센서와 검사기', '/g-sensor'], ['인디케이터', '/g-indicator']];
     var hol = now < WORK ? '<div><b>휴무</b><span>12.31(목) ~ 1.3(일)</span><b>업무 시작</b><span>1.4(월)</span></div>' : '';
     var pane = '<section class="kp-pane" data-id="ny2027">'
-      + '<a href="/products" data-kpgo data-kny="image"><img class="kny-img" src="' + A + 'newyear-2027.jpg" alt="KNS 안전모를 쓴 붉은 양 인형 옆에서 레이저로 2027을 새기는 장면" width="560" height="300"></a>'
+      + '<a href="/products" data-kpgo data-kny="image"><img class="kny-img" src="' + A + 'newyear-2027-hq.jpg" alt="KNS 안전모를 쓴 붉은 양 인형 옆에서 레이저로 2027을 새기는 장면" width="1577" height="845"></a>'
       + '<div class="kny-b"><img class="kny-seal" src="' + A + 'seal-dingwei.png" alt="정미(丁未) 낙관" width="64" height="76">'
       + '<p class="kny-y">2027년 붉은 양의 해, 정미년</p><h2 id="kny-t">올해도 잘 부탁드립니다</h2>'
       + '<p class="kny-m">지난 한 해 한국케이앤에스와 함께해 주셔서 감사합니다.<br>2027년에도 부품 선정부터 설치, 소프트웨어 개발까지 곁에서 돕겠습니다.</p>'
