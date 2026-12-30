@@ -546,7 +546,7 @@
     if ((hidden(ID) || seen(ID)) && location.hash !== '#popup') return;
     function ga(label) { try { (window.dataLayer = window.dataLayer || []).push({ event: 'select_content', content_type: 'ny_popup', item_id: label }); if (window.gtag) window.gtag('event', 'select_content', { content_type: 'ny_popup', item_id: label }); } catch (x) {} }
     var R = '#B00E26';
-    var css = '#kpop .kp-pane[data-id=ny2027]{text-align:center}'
+    var css = '#kpop .kp-pane[data-id=ny2027]{text-align:center;word-break:keep-all}'
       + '#kpop .kny-img{display:block;width:100%;aspect-ratio:560/300;object-fit:cover;background:#eee}'
       + '#kpop .kny-b{padding:22px 32px 0;display:flex;flex-direction:column;gap:14px}'
       + '#kpop .kny-seal{display:block;width:64px;height:76px;margin:0 auto}'
@@ -564,7 +564,7 @@
       + '#kpop .kny-a .p{background:' + R + ';color:#fff;font-weight:700}#kpop .kny-a .p:hover{background:#8E0B1F}'
       + '#kpop .kny-a .s{border:1px solid #111;color:#111;font-weight:500}'
       + '#kpop .kp-pane[data-id=ny2027]~.kp-foot{margin-top:20px}'
-      + '@media(max-width:600px){#kpop .kny-b{padding:18px 18px 0;gap:12px}#kpop .kny-b h2{font-size:21px}#kpop .kny-m{font-size:14px}#kpop .kny-i{font-size:13px}#kpop .kny-i b+span+b{margin-left:0}#kpop .kny-i .w{display:block}#kpop .kny-a{display:grid;grid-template-columns:1fr 1fr;gap:8px}#kpop .kny-a a{padding:0 8px;height:48px}#kpop .kny-seal{width:58px;height:69px}#kpop .kny-y{font-size:16px}#kpop .kny-c a{font-size:13px;height:32px}}';
+      + '@media(max-width:600px){#kpop .kny-b{padding:18px 18px 0;gap:12px}#kpop .kny-b h2{font-size:21px}#kpop .kny-m{font-size:14px}#kpop .kny-i{font-size:13px}#kpop .kny-i b+span+b{margin-left:10px}#kpop .kny-a{display:grid;grid-template-columns:1fr 1fr;gap:8px}#kpop .kny-a a{padding:0 8px;height:48px}#kpop .kny-seal{width:58px;height:69px}#kpop .kny-y{font-size:16px}#kpop .kny-c a{font-size:13px;height:32px}}';
     var chips = [['엔코더', '/80'], ['세이프티', '/164'], ['PLC와 카운터', '/69'], ['센서와 검사기', '/g-sensor'], ['인디케이터', '/g-indicator']];
     var hol = now < WORK ? '<div><b>휴무</b><span>12.31(목) ~ 1.3(일)</span><b>업무 시작</b><span>1.4(월)</span></div>' : '';
     var pane = '<section class="kp-pane" data-id="ny2027">'
