@@ -547,7 +547,7 @@
     function ga(label) { try { (window.dataLayer = window.dataLayer || []).push({ event: 'select_content', content_type: 'ny_popup', item_id: label }); if (window.gtag) window.gtag('event', 'select_content', { content_type: 'ny_popup', item_id: label }); } catch (x) {} }
     var R = '#B00E26';
     var css = '#kpop .kp-pane[data-id=ny2027]{text-align:center;word-break:keep-all}'
-      + '#kpop .kny-img{display:block;width:100%;aspect-ratio:560/300;object-fit:cover;background:#eee}'
+      + '#kpop .kny-img{display:block;width:100%;height:auto;aspect-ratio:560/300;object-fit:cover;background:#eee}'
       + '#kpop .kny-b{padding:22px 32px 0;display:flex;flex-direction:column;gap:14px}'
       + '#kpop .kny-seal{display:block;width:64px;height:76px;margin:0 auto}'
       + '#kpop .kny-y{font-size:17px;font-weight:700;color:' + R + ';letter-spacing:-.01em;margin:-4px 0 0}'
