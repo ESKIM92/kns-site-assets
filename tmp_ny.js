@@ -72,10 +72,10 @@
   try {
     var NEW = '경기 성남시 분당구 판교로255번길 9-22 우림 W-CITY 602호';
     var Q = encodeURIComponent('경기 성남시 분당구 판교로255번길 9-22 우림W시티');
-    var PAIRS = [['서울 구로구 디지털로 285 에이스트윈타워1차 803호', NEW], ['서울 본사, 부산 사무소', '판교 본사, 부산 사무소']];
+    var PAIRS = [['서울 구로구 디지털로 285 에이스트윈타워1차 803호', NEW], ['서울 구로구 디지털로 285 (구로동, 에이스트윈타워1차) 803호', '경기 성남시 분당구 판교로255번길 9-22, 602호 (삼평동, 우림 W-CITY)'], ['서울 구로구 디지털로 285', '경기 성남시 분당구 판교로255번길 9-22'], ['에이스트윈타워1차 803호', '우림 W-CITY 602호'], ['서울 본사, 부산 사무소', '판교 본사, 부산 사무소']];
     function fixText(root) {
       var w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, null), nd, hit = [];
-      while ((nd = w.nextNode())) { var v = nd.nodeValue; if (v && (v.indexOf('디지털로 285') >= 0 || v.indexOf('서울 본사') >= 0)) hit.push(nd); }
+      while ((nd = w.nextNode())) { var v = nd.nodeValue; if (v && (v.indexOf('디지털로 285') >= 0 || v.indexOf('에이스트윈') >= 0 || v.indexOf('서울 본사') >= 0)) hit.push(nd); }
       hit.forEach(function (t) { var v = t.nodeValue; PAIRS.forEach(function (p) { v = v.split(p[0]).join(p[1]); }); if (t.parentNode && t.parentNode.closest && t.parentNode.closest('#location') && v.trim() === '서울 본사') v = v.replace('서울 본사', '판교 본사'); t.nodeValue = v; });
       var loc = root.querySelector ? root.querySelector('#location') : null;
       if (loc && !loc.getAttribute('data-addr')) {
